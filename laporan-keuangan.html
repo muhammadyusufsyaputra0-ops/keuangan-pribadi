@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Pemasukan & Pengeluaran</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #a8c5e4 0%, #7ea8d3 100%);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .header h1 {
+            color: #1e3a5f;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .control-group select {
+            padding: 5px 10px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .chart-container h2 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 250px;
+        }
+
+        .overview-section {
+            margin-bottom: 30px;
+        }
+
+        .overview-header {
+            background: linear-gradient(135deg, #7ea8d3 0%, #5a8abd 100%);
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 5px 5px 0 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        table th {
+            background: linear-gradient(135deg, #9eb8d0 0%, #7ea8d3 100%);
+            color: #1e3a5f;
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #ccc;
+            font-weight: bold;
+        }
+
+        table td {
+            padding: 8px;
+            text-align: right;
+            border: 1px solid #ccc;
+            background: white;
+        }
+
+        table td:first-child {
+            text-align: left;
+            background: #e8e8e8;
+            font-weight: bold;
+        }
+
+        .positive {
+            color: #006600;
+        }
+
+        .negative {
+            color: #cc0000;
+        }
+
+        .cashflow-chart {
+            margin-bottom: 30px;
+        }
+
+        .income-section {
+            margin-top: 30px;
+        }
+
+        .income-header {
+            background: linear-gradient(135deg, #a8d5a8 0%, #7cb97c 100%);
+            color: #1e3a1e;
+            padding: 12px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .income-table th {
+            background: #d0d0d0;
+            color: #333;
+        }
+
+        .income-table td:first-child {
+            background: #e8e8e8;
+        }
+
+        .total-row {
+            background: #ffffcc !important;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Laporan Pemasukan & Pengeluaran</h1>
+            <div class="controls">
+                <div class="control-group">
+                    <label>Mulai Bulan:</label>
+                    <select id="startMonth">
+                        <option value="0">Januari</option>
+                        <option value="1">Februari</option>
+                        <option value="2">Maret</option>
+                        <option value="3" selected>April</option>
+                        <option value="4">Mei</option>
+                        <option value="5">Juni</option>
+                        <option value="6">Juli</option>
+                        <option value="7">Agustus</option>
+                        <option value="8">September</option>
+                        <option value="9">Oktober</option>
+                        <option value="10">November</option>
+                        <option value="11">Desember</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Mulai Tahun:</label>
+                    <select id="startYear">
+                        <option value="2024">2024</option>
+                        <option value="2025" selected>2025</option>
+                        <option value="2026">2026</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-row">
+            <div class="chart-container">
+                <h2>Pemasukan</h2>
+                <div class="chart-wrapper">
+                    <canvas id="incomeChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-container">
+                <h2>Pengeluaran</h2>
+                <div class="chart-wrapper">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="overview-section">
+            <div class="overview-header">OVERVIEW</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kategori</th>
+                        <th>April</th>
+                        <th>May</th>
+                        <th>June</th>
+                        <th>July</th>
+                        <th>August</th>
+                        <th>September</th>
+                        <th>October</th>
+                        <th>November</th>
+                        <th>December</th>
+                        <th>January</th>
+                        <th>February</th>
+                        <th>March</th>
+                        <th>Jumlah</th>
+                        <th>Rata-rata</th>
+                    </tr>
+                </thead>
+                <tbody id="overviewTable">
+                    <tr>
+                        <td>Pemasukan</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td class="positive">IDR 53,500,000.00</td>
+                        <td class="positive">IDR 52,000,000.00</td>
+                        <td class="positive">IDR 67,500,000.00</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td class="positive">IDR 209,500,000.00</td>
+                        <td class="positive">IDR 17,458,333.33</td>
+                    </tr>
+                    <tr>
+                        <td>Pengeluaran</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td class="negative">IDR 4,500,000.00</td>
+                        <td class="negative">IDR 8,220,000.00</td>
+                        <td class="negative">IDR 39,728,797.00</td>
+                        <td>IDR 0.00</td>
+                        <td class="negative">IDR 2,000,000.00</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td class="negative">IDR 54,448,797.00</td>
+                        <td class="negative">IDR 4,537,399.75</td>
+                    </tr>
+                    <tr>
+                        <td>Arus Kas</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td class="positive">IDR 49,000,000.00</td>
+                        <td class="positive">IDR 43,780,000.00</td>
+                        <td class="positive">IDR 64,271,203.00</td>
+                        <td>IDR 0.00</td>
+                        <td class="negative">IDR -2,000,000.00</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td>IDR 0.00</td>
+                        <td class="positive">IDR 155,051,203.00</td>
+                        <td class="positive">IDR 12,920,933.58</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="cashflow-chart chart-container">
+            <h2>Cash Flow</h2>
+            <div class="chart-wrapper" style="height: 300px;">
+                <canvas id="cashflowChart"></canvas>
+            </div>
+        </div>
+
+        <div class="income-section">
+            <div class="income-header">PEMASUKAN BULANAN</div>
+            <table class="income-table">
+                <thead>
+                    <tr>
+                        <th>Kategori</th>
+                        <th>April</th>
+                        <th>May</th>
+                        <th>June</th>
+                        <th>July</th>
+                        <th>August</th>
+                        <th>September</th>
+                        <th>October</th>
+                        <th>November</th>
+                        <th>December</th>
+                        <th>January</th>
+                        <th>February</th>
+                        <th>March</th>
+                        <th>Jumlah</th>
+                        <th>Rata-rata</th>
+                    </tr>
+                </thead>
+                <tbody id="incomeTable">
+                    <tr>
+                        <td>Gaji / Pendapatan Utama</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR 50,000,000.00</td>
+                        <td>IDR 50,000,000.00</td>
+                        <td>IDR 100,000,000.00</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR 200,000,000.00</td>
+                        <td>IDR 16,666,666.67</td>
+                    </tr>
+                    <tr>
+                        <td>Bonus</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR 2,000,000.00</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR 2,000,000.00</td>
+                        <td>IDR 166,666.67</td>
+                    </tr>
+                    <tr>
+                        <td>Komisi / Freelance</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR 3,500,000.00</td>
+                        <td>IDR</td>
+                        <td>IDR 4,000,000.00</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR 7,500,000.00</td>
+                        <td>IDR 625,000.00</td>
+                    </tr>
+                    <tr>
+                        <td>Penjualan Produk</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                    </tr>
+                    <tr>
+                        <td>Investasi / Dividen</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                    </tr>
+                    <tr>
+                        <td>Bunga Tabungan</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                    </tr>
+                    <tr>
+                        <td>Uang Sewa Barang</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                    </tr>
+                    <tr>
+                        <td>Hadiah / Reward</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                    </tr>
+                    <tr>
+                        <td>Refund / Pengembalian Dana</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                    </tr>
+                    <tr>
+                        <td>Lain-lain (Pemasukan Tambahan)</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                        <td>IDR</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Data pemasukan per bulan (dalam jutaan untuk chart)
+        const incomeData = {
+            labels: ['Aug', 'Sep', 'Oct'],
+            values: [53.5, 52, 67.5]
+        };
+
+        // Data pengeluaran per bulan (dalam jutaan untuk chart)
+        const expenseData = {
+            labels: ['Aug', 'Sep', 'Oct', 'Dec'],
+            values: [4.5, 8.22, 39.73, 2]
+        };
+
+        // Data cash flow per bulan
+        const cashflowData = {
+            labels: ['Aug', 'Sep', 'Oct', 'Dec'],
+            values: [49, 43.78, 64.27, -2]
+        };
+
+        // Chart Pemasukan
+        const incomeCtx = document.getElementById('incomeChart').getContext('2d');
+        new Chart(incomeCtx, {
+            type: 'bar',
+            data: {
+                labels: incomeData.labels,
+                datasets: [{
+                    label: 'Pemasukan (Juta IDR)',
+                    data: incomeData.values,
+                    backgroundColor: 'rgba(144, 238, 144, 0.7)',
+                    borderColor: 'rgba(34, 139, 34, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value + 'M';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Chart Pengeluaran
+        const expenseCtx = document.getElementById('expenseChart').getContext('2d');
+        new Chart(expenseCtx, {
+            type: 'bar',
+            data: {
+                labels: expenseData.labels,
+                datasets: [{
+                    label: 'Pengeluaran (Juta IDR)',
+                    data: expenseData.values,
+                    backgroundColor: 'rgba(255, 99, 99, 0.7)',
+                    borderColor: 'rgba(220, 20, 60, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value + 'M';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Chart Cash Flow
+        const cashflowCtx = document.getElementById('cashflowChart').getContext('2d');
+        new Chart(cashflowCtx, {
+            type: 'bar',
+            data: {
+                labels: cashflowData.labels,
+                datasets: [{
+                    label: 'Cash Flow (Juta IDR)',
+                    data: cashflowData.values,
+                    backgroundColor: cashflowData.values.map(v =>
+                        v >= 0 ? 'rgba(210, 180, 140, 0.7)' : 'rgba(255, 99, 99, 0.7)'
+                    ),
+                    borderColor: cashflowData.values.map(v =>
+                        v >= 0 ? 'rgba(160, 130, 90, 1)' : 'rgba(220, 20, 60, 1)'
+                    ),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value + 'M';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Event listeners untuk dropdown (untuk update di masa depan)
+        document.getElementById('startMonth').addEventListener('change', function() {
+            console.log('Bulan berubah:', this.value);
+            // Implementasi update data bisa ditambahkan di sini
+        });
+
+        document.getElementById('startYear').addEventListener('change', function() {
+            console.log('Tahun berubah:', this.value);
+            // Implementasi update data bisa ditambahkan di sini
+        });
+    </script>
+</body>
+</html>
